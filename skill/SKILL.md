@@ -259,12 +259,21 @@ Have a good day, Alex.
 
 ### TTS settings
 
-Use the `text_to_speech` tool with the script text. The voice is configured in the profile's config.yaml under `tts.provider`. Default is Edge TTS (free, no API key needed).
+Morning Minutes use **Piper TTS** — a fully offline, open-source text-to-speech engine. No API key, no internet connection needed. The voice model (`en_US-lessac-medium`) is downloaded by `setup.sh` into the repo's `piper-voices/` directory.
 
-If the teen wants a different voice, they can change it via:
+To generate audio, the agent runs:
+
 ```bash
-hermes -p <profile> config set tts.provider <provider>
+echo "Good morning, Alex. Today is Monday..." | piper -m piper-voices/en/en_US/lessac/medium/en_US-lessac-medium.onnx -f morning-minutes/monday.mp3
 ```
+
+Piper outputs WAV files. Convert to MP3 if needed:
+
+```bash
+ffmpeg -i morning-minutes/monday.wav -codec:a libmp3lame -qscale:a 2 morning-minutes/monday.mp3
+```
+
+If the teen wants a different voice, they can download another from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) and point the command at the new `.onnx` file.
 
 ### Daily regeneration
 

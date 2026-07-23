@@ -18,5 +18,6 @@ Thumbs.db
 # Local model and venv (downloaded by setup.sh)
 models/
 .venv/
+piper-voices/
 __pycache__/
 *.pyc

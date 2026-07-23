@@ -111,24 +111,22 @@ The agent adapts the curriculum to the teen. It never invents teaching content.
 
 ## Text-to-Speech (Morning Minute)
 
-Morning Minutes use [Edge TTS](https://github.com/rany2/edge-tts) — Microsoft's free text-to-speech service. No API key needed.
+Morning Minutes use [Piper TTS](https://github.com/rhasspy/piper) — a fully offline, open-source text-to-speech engine. **No API key. No internet. Runs on CPU.**
 
 ```bash
-# Edge TTS is installed by setup.sh automatically
+# Piper is installed by setup.sh automatically
 # Test it:
-edge-tts --text "Good morning. Today is a good day." --write-media test.mp3
+echo "Good morning. Today is a good day." | piper -m piper-voices/en/en_US/lessac/medium/en_US-lessac-medium.onnx -f test.wav
 ```
 
 The agent generates a 60-90 second audio briefing each morning. The teen plays it when they wake up instead of checking their phone.
 
-To change the voice:
+Piper outputs WAV files. To convert to MP3 (smaller, more portable):
 ```bash
-# List available voices
-edge-tts --list-voices
-
-# Set in profile config
-hermes -p silence config set tts.voice en-AU-WilliamNeural
+ffmpeg -i morning-minute.wav -codec:a libmp3lame -qscale:a 2 morning-minute.mp3
 ```
+
+To use a different voice, download another from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) and point the command at the new `.onnx` file. Available voices include en_US, en_GB, and many other languages.
 
 ## What's in the Repo
 
@@ -170,6 +168,11 @@ onetoeight-essentials/
 │
 ├── models/                 # Downloaded by setup.sh (gitignored)
 │   └── LFM2-700M/         # ~1.4 GB model files
+│
+├── piper-voices/           # Downloaded by setup.sh (gitignored)
+│   └── en/en_US/lessac/medium/
+│       ├── en_US-lessac-medium.onnx       # ~60 MB voice model
+│       └── en_US-lessac-medium.onnx.json  # voice config
 │
 └── .venv/                  # Python virtual environment (gitignored)
 ```
@@ -280,7 +283,7 @@ Or share this repo and let others clone + run `install.sh` + `setup.sh`.
 | Model download fails | Check internet connection. Delete `models/` and re-run `./setup.sh` |
 | Out of memory | Close other apps. LFM2-700M needs ~3 GB RAM in float32 |
 | Slow generation | Normal on CPU (~3 tok/s). A full response takes 20-60 seconds |
-| Edge TTS not working | Run `pip install edge-tts` in the venv, or check internet (Edge TTS needs it) |
+| Edge TTS not working | Piper TTS is used instead (fully offline). Run `pip install piper-tts` in the venv |
 | Curriculum not found | Make sure `./install.sh` copied curriculum files to each profile |
 
 ## About onetoeight

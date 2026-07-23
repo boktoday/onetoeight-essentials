@@ -74,12 +74,12 @@ echo "  This may take a few minutes on first run..."
 pip install --quiet --upgrade pip
 pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
 pip install --quiet transformers accelerate sentencepiece
-pip install --quiet edge-tts
+pip install --quiet piper-tts
 echo "  Dependencies installed."
 
-# --- Step 4: Download the model ---
+# --- Step 4: Download the LLM model ---
 echo ""
-echo "[4/6] Downloading $MODEL_NAME (~1.4 GB)..."
+echo "[4/7] Downloading $MODEL_NAME (~1.4 GB)..."
 echo "  This only happens once. After download, everything runs offline."
 
 # Check if model already downloaded
@@ -100,9 +100,30 @@ print('  Model downloaded successfully.')
 "
 fi
 
-# --- Step 5: Verify model loads ---
+# --- Step 5: Download Piper TTS voice ---
 echo ""
-echo "[5/6] Verifying model loads and generates text..."
+echo "[5/7] Downloading Piper TTS voice (en_US-lessac-medium, ~60 MB)..."
+PIPER_VOICE_DIR="$SCRIPT_DIR/piper-voices/en/en_US/lessac/medium"
+PIPER_VOICE_FILE="$PIPER_VOICE_DIR/en_US-lessac-medium.onnx"
+
+if [ -f "$PIPER_VOICE_FILE" ]; then
+  echo "  Piper voice already exists. Skipping."
+else
+  mkdir -p "$PIPER_VOICE_DIR"
+  python -c "
+from huggingface_hub import hf_hub_download
+import os
+voice_dir = '$PIPER_VOICE_DIR'
+for f in ['en_US-lessac-medium.onnx', 'en_US-lessac-medium.onnx.json']:
+    path = 'en/en_US/lessac/medium/' + f
+    hf_hub_download(repo_id='rhasspy/piper-voices', filename=path, local_dir=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(voice_dir)))))
+    print(f'  Downloaded: {f}')
+"
+fi
+
+# --- Step 6: Verify model loads ---
+echo ""
+echo "[6/7] Verifying model loads and generates text..."
 python -c "
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -123,9 +144,9 @@ print(f'  Test generation: \"{result}\"')
 print('  Model verified OK.')
 "
 
-# --- Step 6: Configure Hermes profiles ---
+# --- Step 7: Configure Hermes profiles ---
 echo ""
-echo "[6/6] Configuring Hermes profiles for local model..."
+echo "[7/7] Configuring Hermes profiles for local model..."
 
 HERMES_HOME=$(hermes config path 2>/dev/null | xargs dirname 2>/dev/null || echo "$HOME/.hermes")
 PROFILES_DIR="$HERMES_HOME/profiles"

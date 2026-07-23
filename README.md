@@ -107,7 +107,56 @@ The same API key works for all 8 profiles. Only the SOUL.md (personality) differ
 silence/
 ├── SOUL.md          # The agent's personality and instructions
 └── README.md        # Essential-specific guide
+
+skill/               # The shared learning skill (installed into every profile)
+├── SKILL.md         # 4-phase workflow: onboarding → plan → pitch → TTS
+└── references/
+    ├── onboarding-questions.md    # Question templates per essential
+    ├── activity-templates.md      # Activity seeds + pitch format
+    └── morning-minute-templates.md # TTS script structure + examples
 ```
+
+## The Personalised Learning Loop
+
+Every essential agent runs a 4-phase workflow:
+
+### Phase 1 — Onboarding
+The agent asks 7 questions (one at a time, conversationally):
+- Name, age, interests, challenges, energy pattern, learning style
+- One essential-specific question (e.g., "When was the last time you sat in silence?")
+- Saves all answers to memory so it never re-asks
+
+### Phase 2 — Research & Plan
+Using the onboarding answers, the agent generates 5 personalised activities (Mon-Fri):
+- Each connects to the teen's interests
+- Each matches their learning style (reading / listening / doing)
+- Scheduled during their high-energy window
+- Scaled to their comfort level
+
+### Phase 3 — Pitch
+The agent pitches each activity as a short hook:
+> **Monday: The Quiet Minute** — 5 min | Doing
+> Sit in silence for 60 seconds before opening any screen.
+
+The teen accepts (✅), rejects (❌), or swaps (🔁). The plan is theirs.
+
+### Phase 4 — Morning Minute
+The agent generates a 60-90 second TTS audio briefing for each day:
+- Opens with the teen's name and today's activity
+- One thought to carry through the day
+- One practical nudge (when to do it)
+- Saved as MP3 files in the profile workspace
+- Played when the teen wakes up — replaces the reflex to check the phone
+
+### Daily Use
+1. **Wake up** → play the Morning Minute audio
+2. **Do the activity** during the day
+3. **4:30 PM** → Afterschool Chat (check in, reflect, save to memory)
+4. **Evening** → Planning Session (tomorrow's activity confirmed)
+5. **Overnight** → next Morning Minute auto-generated
+
+### Next Week
+The teen says "plan my week" and the agent returns to Phase 2 with everything it's learned.
 
 ## Export and share
 

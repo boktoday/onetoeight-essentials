@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # onetoeight Essentials — Agent Profile Installer
-# Creates all 8 Hermes profiles and copies SOUL.md files
+# Creates all 8 Hermes profiles, copies SOUL.md, skill, and curriculum files
 # Usage: ./install.sh
 
 set -e
@@ -45,7 +45,7 @@ for entry in "${ESSENTIALS[@]}"; do
   
   # Check if profile already exists
   if [ -d "$PROFILES_DIR/$name" ]; then
-    echo "  -> Profile already exists, updating SOUL.md..."
+    echo "  -> Profile already exists, updating..."
   else
     # Create the profile
     hermes profile create "$name" --no-skills --description "onetoeight Essential: $title" 2>/dev/null || {
@@ -65,8 +65,18 @@ for entry in "${ESSENTIALS[@]}"; do
   # Copy the personalised learning skill
   if [ -d "$SCRIPT_DIR/skill" ]; then
     mkdir -p "$PROFILES_DIR/$name/skills"
+    rm -rf "$PROFILES_DIR/$name/skills/onetoeight-essential"
     cp -r "$SCRIPT_DIR/skill" "$PROFILES_DIR/$name/skills/onetoeight-essential"
     echo "  -> Learning skill installed"
+  fi
+  
+  # Copy curriculum file for this essential
+  if [ -f "$SCRIPT_DIR/curriculum/$name.md" ]; then
+    mkdir -p "$PROFILES_DIR/$name/curriculum"
+    cp "$SCRIPT_DIR/curriculum/$name.md" "$PROFILES_DIR/$name/curriculum/$name.md"
+    echo "  -> Curriculum file copied"
+  else
+    echo "  -> WARNING: No curriculum file for $name"
   fi
   
   # Copy .env from default profile if the new profile doesn't have one
@@ -82,8 +92,8 @@ echo "==============================================="
 echo "All 8 essential profiles installed!"
 echo ""
 echo "Next steps:"
-echo "  1. Set your API key (if not already done):"
-echo "     hermes -p silence setup"
+echo "  1. Run the full local setup (model + dependencies):"
+echo "     ./setup.sh"
 echo ""
 echo "  2. Start any essential agent:"
 echo "     hermes -p silence chat"

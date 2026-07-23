@@ -1,119 +1,177 @@
-# onetoeight Essentials — Agent Profiles
+# onetoeight Essentials — Local-First Agent Profiles
 
-Eight Hermes Agent profiles for the [onetoeight](https://hub.onetoeight.guide) youth formation programme. Each profile is a subject-matter expert agent that teaches one of the eight essentials through three daily rituals: Afterschool Chat, Planning Session, and Morning Minute.
+Eight Hermes Agent profiles for the [onetoeight](https://hub.onetoeight.guide) youth formation programme. Each profile is a subject-matter expert agent that teaches one of the eight essentials through personalised activities and three daily rituals: Afterschool Chat, Planning Session, and Morning Minute.
+
+**Runs 100% locally. No API keys. No cloud costs. No accounts.**
 
 ## The Eight Essentials
 
 | # | Profile | Directory | What it teaches |
 |---|---------|-----------|------------------|
-| 1 | Silence & Stillness | `silence/` | Contemplation, breathing, solitude, the practice of being still |
-| 2 | Body as Temple | `body/` | Sleep, movement, nourishment, rest — caring for the body without nagging |
-| 3 | Scripture & Wisdom | `scripture/` | Reading ancient texts, reflection, connecting wisdom to daily life |
-| 4 | Nature Connection | `nature/` | Looking up from the screen, noticing the natural world, outdoor attention |
-| 5 | Digital Self-Defence | `digital/` | Algorithmic literacy, screen-time boundaries, online safety, conscious tech use |
-| 6 | Life Skills | `life/` | Cooking, budgeting, communication, time management — real-world competencies |
-| 7 | Real Community | `community/` | Friendship, family, showing up, the difference between followers and friends |
-| 8 | Tested Character | `character/` | Honesty, courage, patience, integrity — character built through practice, not lectures |
+| 1 | Silence & Stillness | `silence/` | Contemplation, stillness before God, the practice of being quiet |
+| 2 | Body as Temple | `body/` | Sleep, movement, nourishment, boundaries — stewardship of the body |
+| 3 | Life Skills | `life/` | Feed, fix, build, grow, finance — real-world competence |
+| 4 | Digital Self-Defence | `digital/` | Guarding mind, privacy, and freedom online |
+| 5 | Real Community | `community/` | Belonging, friendship, the 2am test, load-bearing relationships |
+| 6 | Knowledge Without Wi-Fi | `scripture/` | Owned vs rented knowledge, Scripture in the heart, offline capability |
+| 7 | Prescribe Nature | `nature/` | Creation care, outdoor life, sunlight, soil, slow rhythm |
+| 8 | Tested Faith | `character/` | Trust in Christ that holds under pressure, load-bearing faith |
 
-## What each profile does
-
-Every profile follows the same daily rhythm:
-
-1. **Afterschool Chat** (4:30 PM, Mon/Wed/Fri) — a grounding conversation that checks in and weaves in the essential of the week
-2. **Planning Session** (evening) — helps the teen plan tomorrow, including one small action for the essential
-3. **Morning Minute** (auto-generated) — a one-minute text-to-speech briefing the agent creates overnight, ready when they wake up
-
-Each agent **personalises** its activities based on what the teen tells it about themselves — their interests, struggles, environment, and comfort level.
-
-## Requirements
-
-- [Hermes Agent](https://hermes-agent.nousresearch.com) installed on your computer
-- An LLM API key (OpenRouter, Anthropic, OpenAI, or any of [20+ providers](https://hermes-agent.nousresearch.com/docs/integrations/providers))
-- Python 3.11+
-
-## Install
-
-### Option A: Automated install (recommended)
+## Quick Start
 
 ```bash
+# 1. Clone the repo
 git clone https://github.com/boktoday/onetoeight-essentials.git
 cd onetoeight-essentials
+
+# 2. Install the 8 Hermes profiles (SOUL.md + skill + curriculum)
 ./install.sh
-```
 
-This creates all 8 Hermes profiles and copies the SOUL.md files into each one.
+# 3. Download the local model and dependencies (~1.4 GB, one-time)
+./setup.sh
 
-### Option B: Manual install (one at a time)
-
-```bash
-# Create a profile
-hermes profile create silence --no-skills --description "onetoeight Essential 1: Silence & Stillness"
-
-# Copy the SOUL.md
-cp silence/SOUL.md "$(hermes config path | xargs dirname)/profiles/silence/SOUL.md"
-
-# Run it
+# 4. Start any essential agent
 hermes -p silence chat
 ```
 
-### Option C: Import from tar.gz
+That's it. Everything runs on your machine after step 3.
 
-If you have a `.tar.gz` export:
+## Requirements
+
+| Requirement | Details |
+|-------------|---------|
+| **Hermes Agent** | [Install guide](https://hermes-agent.nousresearch.com/docs) |
+| **Python** | 3.10 or newer (3.11 recommended) |
+| **Disk space** | ~4 GB free (model + PyTorch + dependencies) |
+| **Internet** | Needed once for download. Runs fully offline after. |
+| **RAM** | 4 GB minimum (model uses ~3 GB in float32) |
+| **OS** | Windows, macOS, or Linux |
+
+No API keys. No accounts. No cloud services.
+
+## How It Works: The Local Model
+
+The agents run on [LiquidAI/LFM2-700M](https://huggingface.co/LiquidAI/LFM2-700M), a 742-million parameter language model designed for edge devices. It runs on CPU — no GPU needed.
+
+**What the model does well:**
+- Conversational Q&A and check-ins
+- Summarising and rephrasing curriculum content
+- Generating structured text from templates (activity plans, Morning Minute scripts)
+- Following the skill's 4-phase workflow
+
+**What it's not:**
+- It's not GPT-4. It won't write essays or do complex multi-step reasoning.
+- It doesn't "know" the onetoeight curriculum. It reads it from files (see below).
+- Generation speed is ~3 tokens/second on CPU. A Morning Minute script takes about 30 seconds.
+
+**Why this model:**
+- Free. No API key, no per-token billing, no rate limits.
+- Runs offline. A teen in a rural area with no internet can still use their agent.
+- Small enough to run on a school laptop or family desktop.
+- Good enough for the structured, template-driven tasks the skill requires.
+
+If you want a more capable model (and have an API key), you can switch any profile:
+```bash
+hermes -p silence setup   # choose a cloud provider
+```
+
+## How the Curriculum Works
+
+**The model does NOT have the curriculum in its weights.** This is by design.
+
+Every time the agent generates content, it reads the curriculum file for its essential from disk. The curriculum is fed into the prompt as context, and the model personalises based on what the teen told it during onboarding.
+
+```
+Teen says "plan my week"
+  ↓
+Agent reads curriculum/<essential>.md  (the teaching content)
+  ↓
+Agent reads the teen's onboarding answers  (from memory)
+  ↓
+Both go into the prompt as context
+  ↓
+Model generates personalised activities grounded in the curriculum
+```
+
+Each curriculum file (`curriculum/silence.md`, `curriculum/body.md`, etc.) contains:
+- Scripture anchor and scenario
+- Full teaching content (why this essential matters, key concepts)
+- Discussion questions
+- Weekly challenges (Level 1-3/4)
+- Wisdom reflections (7 daily verses)
+- Checklist
+
+The agent adapts the curriculum to the teen. It never invents teaching content.
+
+**Why this approach:**
+- Works with any model, no matter how small — the curriculum is in the files, not the weights
+- Easy to update — edit a markdown file, no retraining
+- Transparent — you can read exactly what the agent is teaching from
+- The same repo works for Christian and Universal editions (swap the curriculum files)
+
+## Text-to-Speech (Morning Minute)
+
+Morning Minutes use [Edge TTS](https://github.com/rany2/edge-tts) — Microsoft's free text-to-speech service. No API key needed.
 
 ```bash
-hermes profile import silence.tar.gz
+# Edge TTS is installed by setup.sh automatically
+# Test it:
+edge-tts --text "Good morning. Today is a good day." --write-media test.mp3
 ```
 
-## Usage
+The agent generates a 60-90 second audio briefing each morning. The teen plays it when they wake up instead of checking their phone.
 
+To change the voice:
 ```bash
-# Start any essential agent
-hermes -p silence chat        # Essential 1: Silence & Stillness
-hermes -p body chat           # Essential 2: Body as Temple
-hermes -p scripture chat      # Essential 3: Scripture & Wisdom
-hermes -p nature chat         # Essential 4: Nature Connection
-hermes -p digital chat        # Essential 5: Digital Self-Defence
-hermes -p life chat           # Essential 6: Life Skills
-hermes -p community chat     # Essential 7: Real Community
-hermes -p character chat     # Essential 8: Tested Character
+# List available voices
+edge-tts --list-voices
 
-# Switch default profile
-hermes profile use silence
-hermes chat                   # now runs the silence agent
-
-# List all profiles
-hermes profile list
+# Set in profile config
+hermes -p silence config set tts.voice en-AU-WilliamNeural
 ```
 
-## Configuration
-
-Each profile needs an API key to talk to an LLM. After install:
-
-```bash
-# Set your API key (e.g., OpenRouter)
-hermes -p silence config edit  # opens config.yaml
-# OR add to the .env file:
-# OPENROUTER_API_KEY=sk-or-...
-
-# Or run the setup wizard
-hermes -p silence setup
-```
-
-The same API key works for all 8 profiles. Only the SOUL.md (personality) differs.
-
-## What's in each profile directory
+## What's in the Repo
 
 ```
-silence/
-├── SOUL.md          # The agent's personality and instructions
-└── README.md        # Essential-specific guide
-
-skill/               # The shared learning skill (installed into every profile)
-├── SKILL.md         # 4-phase workflow: onboarding → plan → pitch → TTS
-└── references/
-    ├── onboarding-questions.md    # Question templates per essential
-    ├── activity-templates.md      # Activity seeds + pitch format
-    └── morning-minute-templates.md # TTS script structure + examples
+onetoeight-essentials/
+├── install.sh              # Creates 8 Hermes profiles, copies everything
+├── setup.sh                # Downloads LFM2-700M + installs dependencies
+├── README.md               # This file
+├── .gitignore              # Excludes .env, sessions, logs, model files
+│
+├── silence/                # Essential 1: Silence & Stillness
+│   ├── SOUL.md             # Agent personality and instructions
+│   └── README.md           # Essential-specific guide
+├── body/                   # Essential 2: Body as Temple
+├── life/                   # Essential 3: Life Skills
+├── digital/                # Essential 4: Digital Self-Defence
+├── community/              # Essential 5: Real Community
+├── scripture/              # Essential 6: Knowledge Without Wi-Fi
+├── nature/                 # Essential 7: Prescribe Nature
+├── character/              # Essential 8: Tested Faith
+│
+├── curriculum/             # Full teaching content for all 8 essentials
+│   ├── README.md           # How curriculum files work
+│   ├── silence.md          # Extracted from the onetoeight guide
+│   ├── body.md
+│   ├── life.md
+│   ├── digital.md
+│   ├── community.md
+│   ├── scripture.md
+│   ├── nature.md
+│   └── character.md
+│
+├── skill/                  # Shared learning skill (installed into every profile)
+│   ├── SKILL.md            # 4-phase workflow: onboarding → plan → pitch → TTS
+│   └── references/
+│       ├── onboarding-questions.md
+│       ├── activity-templates.md
+│       └── morning-minute-templates.md
+│
+├── models/                 # Downloaded by setup.sh (gitignored)
+│   └── LFM2-700M/         # ~1.4 GB model files
+│
+└── .venv/                  # Python virtual environment (gitignored)
 ```
 
 ## The Personalised Learning Loop
@@ -127,40 +185,81 @@ The agent asks 7 questions (one at a time, conversationally):
 - Saves all answers to memory so it never re-asks
 
 ### Phase 2 — Research & Plan
-Using the onboarding answers, the agent generates 5 personalised activities (Mon-Fri):
+The agent reads the curriculum file, then generates 5 personalised activities (Mon-Fri):
+- Each grounded in the curriculum's teaching content and challenges
 - Each connects to the teen's interests
-- Each matches their learning style (reading / listening / doing)
+- Matches their learning style (reading / listening / doing)
 - Scheduled during their high-energy window
-- Scaled to their comfort level
+- Scaled to their comfort level (Level 1 for anxious teens, Level 2-3 for confident ones)
 
 ### Phase 3 — Pitch
 The agent pitches each activity as a short hook:
 > **Monday: The Quiet Minute** — 5 min | Doing
 > Sit in silence for 60 seconds before opening any screen.
 
-The teen accepts (✅), rejects (❌), or swaps (🔁). The plan is theirs.
+The teen accepts, rejects, or swaps. The plan is theirs.
 
 ### Phase 4 — Morning Minute
 The agent generates a 60-90 second TTS audio briefing for each day:
 - Opens with the teen's name and today's activity
-- One thought to carry through the day
+- One thought to carry (drawn from the curriculum's Wisdom Reflections)
 - One practical nudge (when to do it)
-- Saved as MP3 files in the profile workspace
-- Played when the teen wakes up — replaces the reflex to check the phone
+- Saved as MP3 files, played when the teen wakes up
 
-### Daily Use
+### Daily Rhythm
 1. **Wake up** → play the Morning Minute audio
 2. **Do the activity** during the day
-3. **4:30 PM** → Afterschool Chat (check in, reflect, save to memory)
-4. **Evening** → Planning Session (tomorrow's activity confirmed)
-5. **Overnight** → next Morning Minute auto-generated
+3. **4:30 PM** → Afterschool Chat (check in, reflect)
+4. **Evening** → Planning Session (tomorrow confirmed)
+5. **Overnight** → next Morning Minute generated
 
 ### Next Week
 The teen says "plan my week" and the agent returns to Phase 2 with everything it's learned.
 
-## Export and share
+## Install Options
 
-Hermes supports exporting profiles as portable archives:
+### Option A: Automated (recommended)
+```bash
+git clone https://github.com/boktoday/onetoeight-essentials.git
+cd onetoeight-essentials
+./install.sh    # creates profiles
+./setup.sh      # downloads model + dependencies
+```
+
+### Option B: Manual (one profile at a time)
+```bash
+hermes profile create silence --no-skills --description "onetoeight Essential 1: Silence & Stillness"
+cp silence/SOUL.md "$(hermes config path | xargs dirname)/profiles/silence/SOUL.md"
+hermes -p silence chat
+```
+
+### Option C: Import from export
+```bash
+hermes profile import silence.tar.gz
+```
+
+## Usage
+
+```bash
+# Start any essential agent
+hermes -p silence chat        # Essential 1: Silence & Stillness
+hermes -p body chat           # Essential 2: Body as Temple
+hermes -p life chat           # Essential 3: Life Skills
+hermes -p digital chat        # Essential 4: Digital Self-Defence
+hermes -p community chat      # Essential 5: Real Community
+hermes -p scripture chat      # Essential 6: Knowledge Without Wi-Fi
+hermes -p nature chat         # Essential 7: Prescribe Nature
+hermes -p character chat      # Essential 8: Tested Faith
+
+# List all profiles
+hermes profile list
+
+# Switch default profile
+hermes profile use silence
+hermes chat                   # now runs the silence agent
+```
+
+## Export and Share
 
 ```bash
 # Export a profile (creates silence.tar.gz)
@@ -170,11 +269,23 @@ hermes profile export silence -o silence.tar.gz
 hermes profile import silence.tar.gz
 ```
 
-Or share this GitHub repo and let others clone + run `install.sh`.
+Or share this repo and let others clone + run `install.sh` + `setup.sh`.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `hermes` command not found | Install Hermes: https://hermes-agent.nousresearch.com/docs |
+| `No access token found` | Run `./setup.sh` to configure the local model, or `hermes -p <name> setup` for cloud |
+| Model download fails | Check internet connection. Delete `models/` and re-run `./setup.sh` |
+| Out of memory | Close other apps. LFM2-700M needs ~3 GB RAM in float32 |
+| Slow generation | Normal on CPU (~3 tok/s). A full response takes 20-60 seconds |
+| Edge TTS not working | Run `pip install edge-tts` in the venv, or check internet (Edge TTS needs it) |
+| Curriculum not found | Make sure `./install.sh` copied curriculum files to each profile |
 
 ## About onetoeight
 
-onetoeight is a youth formation programme teaching eight essentials for a screen-born generation: silence, body, scripture, nature, digital self-defence, life skills, real community, and tested character. It's education and awareness, not sales or religion. Christian and Universal editions available.
+onetoeight is a youth formation programme teaching eight essentials for a screen-born generation. It's education and awareness, not sales or religion. Christian and Universal editions available.
 
 - **Website:** [hub.onetoeight.guide](https://hub.onetoeight.guide)
 - **Programme:** [Afterschool Agent](https://hub.onetoeight.guide/afterschool-agent.html) — live 4-week programme where teens build their own agent
@@ -185,4 +296,4 @@ MIT — free to use, modify, and share. No accounts, no cloud, no tracking.
 
 ## Contributing
 
-Pull requests welcome. If you improve a SOUL.md or add a skill, open a PR.
+Pull requests welcome. If you improve a SOUL.md, add a skill, or refine the curriculum, open a PR.

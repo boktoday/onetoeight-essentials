@@ -14,3 +14,9 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local model and venv (downloaded by setup.sh)
+models/
+.venv/
+__pycache__/
+*.pyc

@@ -114,19 +114,100 @@ The agent adapts the curriculum to the teen. It never invents teaching content.
 Morning Minutes use [Piper TTS](https://github.com/rhasspy/piper) — a fully offline, open-source text-to-speech engine. **No API key. No internet. Runs on CPU.**
 
 ```bash
-# Piper is installed by setup.sh automatically
-# Test it:
-echo "Good morning. Today is a good day." | piper -m piper-voices/en/en_US/lessac/medium/en_US-lessac-medium.onnx -f test.wav
-```
+# 1. Generate audio with Piper
+echo "Good morning. Today is a good day." | piper -m piper-voices/en/en_US/lessac/medium/en_US-lessac-medium.onnx -f morning-minute.wav
 
-The agent generates a 60-90 second audio briefing each morning. The teen plays it when they wake up instead of checking their phone.
+# 2. Convert to OGG Opus for messaging apps (Telegram, Discord voice bubble)
+ffmpeg -i morning-minute.wav -c:a libopus -b:a 32k morning-minute.ogg
 
-Piper outputs WAV files. To convert to MP3 (smaller, more portable):
-```bash
+# Or MP3 for universal compatibility
 ffmpeg -i morning-minute.wav -codec:a libmp3lame -qscale:a 2 morning-minute.mp3
 ```
 
+Piper outputs WAV files. **OGG Opus is the default delivery format** for messaging apps — small (~100-300 KB per minute), plays inline as a voice bubble. Use MP3 if the teen wants to download and listen in any player.
+
+The agent generates a 60-90 second audio briefing each morning. The teen plays it when they wake up instead of checking their phone.
+
 To use a different voice, download another from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) and point the command at the new `.onnx` file. Available voices include en_US, en_GB, and many other languages.
+
+## Talking to Your Agent from Your Phone
+
+The teen needs to chat with their agent from their phone, not from a terminal. Hermes supports several messaging apps. Pick one — they're all free.
+
+### Telegram (recommended — voice bubbles work natively)
+
+Telegram is the easiest because Morning Minute audio plays inline as a voice bubble.
+
+**One-time setup:**
+
+1. **Create a Telegram bot:**
+   - Open Telegram, search for `@BotFather`
+   - Send `/newbot`
+   - Give it a name (e.g. "Alex's Silence Guide") and a username (e.g. `alex_silence_bot`)
+   - BotFather replies with an HTTP API token — copy it
+
+2. **Configure the profile:**
+   ```bash
+   hermes -p silence config set platforms.telegram.bot_token "YOUR_BOT_TOKEN_HERE"
+   ```
+
+3. **Start the agent with Telegram enabled:**
+   ```bash
+   hermes -p silence serve --platform telegram
+   ```
+
+4. **Pair your phone:**
+   - Open Telegram on your phone
+   - Search for your bot's username
+   - Send `/start`
+   - The bot replies — you're connected
+
+Now you can message the agent from Telegram like a friend. Morning Minutes arrive as voice bubbles each morning. Voice notes from the teen are transcribed and answered.
+
+### Discord (good for gaming-oriented essentials)
+
+Best for teens already in Discord. Works for text and voice.
+
+1. **Create a Discord bot:**
+   - Go to https://discord.com/developers/applications
+   - Click "New Application", give it a name
+   - Go to "Bot" tab, click "Add Bot"
+   - Copy the bot token
+
+2. **Invite the bot to your server:**
+   - OAuth2 → URL Generator
+   - Scopes: `bot`, `applications.commands`
+   - Permissions: `Send Messages`, `Read Messages`, `Attach Files`
+   - Open the generated URL, add the bot to your server
+
+3. **Configure:**
+   ```bash
+   hermes -p silence config set platforms.discord.bot_token "YOUR_BOT_TOKEN"
+   hermes -p silence serve --platform discord
+   ```
+
+### WhatsApp / Signal
+
+These require running the Hermes TUI on the host machine. The teen uses the messaging app on their phone; Hermes relays messages.
+
+```bash
+hermes -p silence config set platforms.whatsapp.phone_number "+61XXXXXXXXX"
+hermes -p silence serve --platform whatsapp
+```
+
+Note: WhatsApp requires QR-code pairing (one-time, on the host machine). Signal requires `signal-cli` installed.
+
+### CLI (default — testing only)
+
+For development and testing, the CLI is fastest:
+
+```bash
+hermes -p silence chat
+```
+
+Type messages, press Enter, get responses. No phone needed.
+
+---
 
 ## What's in the Repo
 

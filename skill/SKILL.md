@@ -261,17 +261,20 @@ Have a good day, Alex.
 
 Morning Minutes use **Piper TTS** — a fully offline, open-source text-to-speech engine. No API key, no internet connection needed. The voice model (`en_US-lessac-medium`) is downloaded by `setup.sh` into the repo's `piper-voices/` directory.
 
-To generate audio, the agent runs:
+Piper outputs WAV. For messaging apps (Telegram, Discord, WhatsApp), convert to **OGG Opus** — small file, plays inline:
 
 ```bash
-echo "Good morning, Alex. Today is Monday..." | piper -m piper-voices/en/en_US/lessac/medium/en_US-lessac-medium.onnx -f morning-minutes/monday.mp3
-```
+# 1. Generate audio with Piper
+echo "Good morning, Alex. Today is Monday..." | piper -m piper-voices/en/en_US/lessac/medium/en_US-lessac-medium.onnx -f morning-minutes/monday.wav
 
-Piper outputs WAV files. Convert to MP3 if needed:
+# 2. Convert to OGG Opus (preferred for messaging apps)
+ffmpeg -i morning-minutes/monday.wav -c:a libopus -b:a 32k morning-minutes/monday.ogg
 
-```bash
+# Or convert to MP3 (universal compatibility)
 ffmpeg -i morning-minutes/monday.wav -codec:a libmp3lame -qscale:a 2 morning-minutes/monday.mp3
 ```
+
+OGG is the default delivery format for Telegram and Discord voice bubbles. Use MP3 if the teen wants to download and listen offline in any player.
 
 If the teen wants a different voice, they can download another from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) and point the command at the new `.onnx` file.
 

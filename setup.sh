@@ -69,8 +69,27 @@ fi
 
 # --- Step 3: Install dependencies ---
 echo ""
-echo "[3/6] Installing dependencies (PyTorch CPU, transformers, edge-tts)..."
+echo "[3/6] Installing dependencies (PyTorch CPU, transformers, piper-tts, ffmpeg)..."
 echo "  This may take a few minutes on first run..."
+
+# Install ffmpeg for OGG/MP3 conversion (needed for Piper -> Telegram/Discord delivery)
+if command -v ffmpeg &> /dev/null; then
+  echo "  ffmpeg already installed."
+elif command -v apt-get &> /dev/null; then
+  sudo apt-get install -y ffmpeg
+elif command -v brew &> /dev/null; then
+  brew install ffmpeg
+elif command -v choco &> /dev/null; then
+  choco install ffmpeg
+elif command -v winget &> /dev/null; then
+  winget install Gyan.FFmpeg
+else
+  echo "  WARNING: ffmpeg not found. Install it manually for OGG/MP3 output."
+  echo "  Windows: winget install Gyan.FFmpeg or choco install ffmpeg"
+  echo "  Mac: brew install ffmpeg"
+  echo "  Linux: sudo apt install ffmpeg"
+fi
+
 pip install --quiet --upgrade pip
 pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
 pip install --quiet transformers accelerate sentencepiece

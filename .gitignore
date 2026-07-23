@@ -1,0 +1,16 @@
+# .env contains API keys — never commit
+*.env
+.env
+**/.env
+
+# Sessions and logs are per-machine
+**/sessions/
+**/logs/
+**/cron/
+**/cache/
+**/state.db*
+**/.hermes-tmp*
+
+# OS files
+.DS_Store
+Thumbs.db

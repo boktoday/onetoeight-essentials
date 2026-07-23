@@ -62,6 +62,13 @@ for entry in "${ESSENTIALS[@]}"; do
     echo "  -> WARNING: No SOUL.md found for $name"
   fi
   
+  # Copy the personalised learning skill
+  if [ -d "$SCRIPT_DIR/skill" ]; then
+    mkdir -p "$PROFILES_DIR/$name/skills"
+    cp -r "$SCRIPT_DIR/skill" "$PROFILES_DIR/$name/skills/onetoeight-essential"
+    echo "  -> Learning skill installed"
+  fi
+  
   # Copy .env from default profile if the new profile doesn't have one
   if [ ! -f "$PROFILES_DIR/$name/.env" ] && [ -f "$HERMES_HOME/.env" ]; then
     cp "$HERMES_HOME/.env" "$PROFILES_DIR/$name/.env"
